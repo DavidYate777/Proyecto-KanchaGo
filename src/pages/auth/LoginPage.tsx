@@ -57,7 +57,7 @@ export const LoginPage: React.FC = () => {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="david@kanchago.com"
+            placeholder="correo@ejemplo.com"
             className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
           />
         </div>
@@ -92,12 +92,6 @@ export const LoginPage: React.FC = () => {
         <Link to="/register" className="font-semibold text-emerald-600 hover:text-emerald-700">
           Regístrate aquí
         </Link>
-      </div>
-
-      <div className="mt-4 bg-slate-50 rounded-lg p-3 text-xs text-slate-600 space-y-1 border border-slate-200">
-        <p className="font-semibold text-slate-800">Accesos de prueba rápida:</p>
-        <p><strong>Cliente:</strong> david@kanchago.com / Cliente2026*</p>
-        <p><strong>Admin:</strong> admin@kanchago.com / Admin2026*</p>
       </div>
     </AuthLayout>
   );
