@@ -1,6 +1,6 @@
 import React from 'react';
 import { Clock, Moon, SunMedium } from 'lucide-react';
-import { Horario } from '../types/database.types';
+import type { Horario } from '../types/database.types';
 
 interface ScheduleSlotGridProps {
   horarios: Horario[];

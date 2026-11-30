@@ -1,5 +1,5 @@
 import { supabase } from '../api/supabaseClient';
-import { Cancha } from '../types/database.types';
+import type { Cancha } from '../types/database.types';
 import { sanitizeText } from '../utils/validators';
 
 export interface CanchaInput {

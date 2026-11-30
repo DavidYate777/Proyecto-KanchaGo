@@ -1,5 +1,5 @@
 import { supabase } from '../api/supabaseClient';
-import { Horario } from '../types/database.types';
+import type { Horario } from '../types/database.types';
 
 export const schedulesService = {
   async getActiveSchedules(): Promise<Horario[]> {

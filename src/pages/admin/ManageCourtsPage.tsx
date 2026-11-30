@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { PlusCircle } from 'lucide-react';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
-import { Cancha } from '../../types/database.types';
+import type { Cancha } from '../../types/database.types';
 import { courtsService } from '../../services/courts.service';
 import { StatusBadge } from '../../components/StatusBadge';
 import { formatCOP } from '../../utils/formatters';

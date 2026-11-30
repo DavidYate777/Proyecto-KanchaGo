@@ -1,6 +1,6 @@
 import React, { createContext, useState, useCallback } from 'react';
-import { Usuario } from '../types/database.types';
-import { authService, RegisterPayload } from '../services/auth.service';
+import type { Usuario } from '../types/database.types';
+import { authService, type RegisterPayload } from '../services/auth.service';
 
 interface AuthContextType {
   user: Usuario | null;

@@ -1,5 +1,5 @@
 import { supabase } from '../api/supabaseClient';
-import { Usuario } from '../types/database.types';
+import type { Usuario } from '../types/database.types';
 import { sanitizeText } from '../utils/validators';
 
 export interface RegisterPayload {

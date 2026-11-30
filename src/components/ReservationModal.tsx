@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Calendar, Clock, DollarSign } from 'lucide-react';
-import { Cancha, Horario } from '../types/database.types';
+import type { Cancha, Horario } from '../types/database.types';
 import { formatCOP, formatDateReadable } from '../utils/formatters';
 
 interface ReservationModalProps {

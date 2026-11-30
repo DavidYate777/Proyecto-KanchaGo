@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
-import { Reservacion } from '../../types/database.types';
+import type { Reservacion } from '../../types/database.types';
 import { reservationsService } from '../../services/reservations.service';
 import { useAuth } from '../../hooks/useAuth';
 import { StatusBadge } from '../../components/StatusBadge';

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CalendarDays, CheckCircle } from 'lucide-react';
 import { DashboardLayout } from '../../layouts/DashboardLayout';
-import { Cancha, Horario } from '../../types/database.types';
+import type { Cancha, Horario } from '../../types/database.types';
 import { courtsService } from '../../services/courts.service';
 import { schedulesService } from '../../services/schedules.service';
 import { reservationsService } from '../../services/reservations.service';

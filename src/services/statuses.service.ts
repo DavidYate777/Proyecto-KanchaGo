@@ -1,5 +1,5 @@
 import { supabase } from '../api/supabaseClient';
-import { Estado } from '../types/database.types';
+import type { Estado } from '../types/database.types';
 
 export const statusesService = {
   async getAll(): Promise<Estado[]> {

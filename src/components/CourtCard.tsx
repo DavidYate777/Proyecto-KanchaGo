@@ -1,6 +1,6 @@
 import React from 'react';
 import { Umbrella, Sun, Users, CheckCircle2 } from 'lucide-react';
-import { Cancha } from '../types/database.types';
+import type { Cancha } from '../types/database.types';
 import { formatCOP } from '../utils/formatters';
 import { StatusBadge } from './StatusBadge';
 
