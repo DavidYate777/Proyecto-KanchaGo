@@ -14,7 +14,7 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 
 export const LoginPage: React.FC = () => {
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const navigate = useNavigate();
 
   const [selectedRoleTab, setSelectedRoleTab] = useState<'CLIENTE' | 'ADMIN'>('CLIENTE');
@@ -25,6 +25,11 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const handleTabChange = (tab: 'CLIENTE' | 'ADMIN') => {
+    setSelectedRoleTab(tab);
+    if (error) setError(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -32,6 +37,17 @@ export const LoginPage: React.FC = () => {
 
     try {
       const user = await login(email, password);
+
+      if (user.rol_nombre !== selectedRoleTab) {
+        logout();
+        setError(
+          selectedRoleTab === 'CLIENTE'
+            ? 'Esta cuenta pertenece a un Administrador/Club. Cambia a la pestaña "Soy Club / Admin" para ingresar.'
+            : 'Esta cuenta pertenece a un Jugador. Cambia a la pestaña "Soy Jugador" para ingresar.'
+        );
+        return;
+      }
+
       if (user.rol_nombre === 'ADMIN') {
         navigate('/admin/dashboard');
       } else {
@@ -50,7 +66,6 @@ export const LoginPage: React.FC = () => {
         
         {/* Panel Izquierdo: Identidad y Propuesta de Valor */}
         <div className="lg:col-span-5 relative bg-[#0f1c2e] text-white p-8 sm:p-10 flex flex-col justify-between overflow-hidden">
-          {/* Efectos sutiles de iluminación deportiva de fondo */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(16,185,129,0.18),_transparent_55%)] pointer-events-none" />
           <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
 
@@ -118,7 +133,7 @@ export const LoginPage: React.FC = () => {
             <div className="mt-6 p-1 bg-slate-100 rounded-xl grid grid-cols-2 gap-1 border border-slate-200/70">
               <button
                 type="button"
-                onClick={() => setSelectedRoleTab('CLIENTE')}
+                onClick={() => handleTabChange('CLIENTE')}
                 className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
                   selectedRoleTab === 'CLIENTE'
                     ? 'bg-[#0f1c2e] text-white shadow-sm'
@@ -130,7 +145,7 @@ export const LoginPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => setSelectedRoleTab('ADMIN')}
+                onClick={() => handleTabChange('ADMIN')}
                 className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
                   selectedRoleTab === 'ADMIN'
                     ? 'bg-[#0f1c2e] text-white shadow-sm'
@@ -246,7 +261,7 @@ export const LoginPage: React.FC = () => {
               </button>
             </form>
 
-            {/* Enlace a Registro (sin opciones de Google/Apple) */}
+            {/* Enlace a Registro */}
             <div className="mt-7 pt-5 border-t border-slate-100 text-center text-xs sm:text-sm text-slate-500">
               ¿No tienes una cuenta aún?{' '}
               <Link
