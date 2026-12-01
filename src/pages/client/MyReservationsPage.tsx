@@ -1,5 +1,6 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { QRCodeCanvas } from 'qrcode.react';
 import {
   Calendar,
   CalendarX2,
@@ -7,8 +8,8 @@ import {
   Clock,
   Copy,
   Check,
+  Download,
   Printer,
-  QrCode,
   Repeat,
   Share2,
   ShieldCheck,
@@ -37,6 +38,7 @@ export const MyReservationsPage: React.FC = () => {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [qrModalReserva, setQrModalReserva] = useState<Reservacion | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const qrWrapperRef = useRef<HTMLDivElement | null>(null);
 
   const loadMyReservations = useCallback(async () => {
     if (!user) return;
@@ -83,6 +85,33 @@ export const MyReservationsPage: React.FC = () => {
   };
 
   const getPassCode = (res: Reservacion) => `#KG-${String(res.id).padStart(5, '0')}`;
+
+  // Payload real que leerá la cámara al escanear el QR
+  const getQrPayload = (res: Reservacion) => {
+    const code = getPassCode(res);
+    const estado = res.estados?.nombre || 'CONFIRMADA';
+    return [
+      `KANCHAGO PASE OFICIAL ${code}`,
+      `Estado: ${estado}`,
+      `Jugador: ${user?.nombre || ''} ${user?.apellido || ''}`.trim(),
+      `Cancha: ${res.canchas?.nombre || ''} (${res.canchas?.tipo || ''})`,
+      `Fecha: ${res.fecha_reserva}`,
+      `Horario: ${res.horarios?.etiqueta || ''}`,
+      `Valor: ${formatCOP(res.monto_total)}`,
+    ].join('\n');
+  };
+
+  const handleDownloadQrPng = (res: Reservacion) => {
+    const canvas = qrWrapperRef.current?.querySelector('canvas');
+    if (!canvas) return;
+    const pngUrl = canvas.toDataURL('image/png');
+    const downloadLink = document.createElement('a');
+    downloadLink.href = pngUrl;
+    downloadLink.download = `Pase_KanchaGo_${getPassCode(res).replace('#', '')}.png`;
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+  };
 
   const handleCopyCode = (code: string) => {
     navigator.clipboard?.writeText(code);
@@ -299,9 +328,8 @@ export const MyReservationsPage: React.FC = () => {
             {/* Tarjeta Destacada: Próxima Reserva + Panel Lateral del Club */}
             {activeTab === 'ACTIVE' && featuredReserva && (
               <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                {/* Tarjeta Principal con Pase QR */}
+                {/* Tarjeta Principal con Pase QR Real */}
                 <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
-                  {/* Banner superior verde oscuro */}
                   <div className="bg-[#0f3d2e] text-white px-5 py-2.5 flex items-center justify-between text-xs font-bold">
                     <span className="inline-flex items-center gap-2 tracking-wide uppercase">
                       <Clock className="w-3.5 h-3.5 text-emerald-400" />
@@ -354,24 +382,22 @@ export const MyReservationsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Detalle Central + Código QR */}
+                    {/* Detalle Central + Código QR Real */}
                     <div className="md:col-span-8 flex flex-col justify-between space-y-4">
                       <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">
-                              Reserva #{featuredReserva.id}
-                            </span>
-                            <h2 className="text-xl font-extrabold text-slate-900">
-                              {featuredReserva.canchas?.nombre}
-                            </h2>
-                            <p className="text-xs text-slate-500 mt-0.5">
-                              {featuredReserva.notas
-                                ? `Nota: ${featuredReserva.notas}`
-                                : featuredReserva.canchas?.descripcion ||
-                                  'Complejo Deportivo KanchaGo • Acceso con código digital'}
-                            </p>
-                          </div>
+                        <div>
+                          <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">
+                            Reserva #{featuredReserva.id}
+                          </span>
+                          <h2 className="text-xl font-extrabold text-slate-900">
+                            {featuredReserva.canchas?.nombre}
+                          </h2>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            {featuredReserva.notas
+                              ? `Nota: ${featuredReserva.notas}`
+                              : featuredReserva.canchas?.descripcion ||
+                                'Complejo Deportivo KanchaGo • Acceso con código digital'}
+                          </p>
                         </div>
 
                         {/* Bloque Fecha, Hora y Valor */}
@@ -400,20 +426,25 @@ export const MyReservationsPage: React.FC = () => {
                           </div>
                         </div>
 
-                        {/* Caja Pase Digital QR */}
+                        {/* Caja Pase Digital QR Real */}
                         <div className="mt-3 p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
                             <button
                               type="button"
                               onClick={() => setQrModalReserva(featuredReserva)}
-                              className="w-12 h-12 rounded-lg bg-slate-900 text-white flex items-center justify-center hover:bg-emerald-600 transition shrink-0"
-                              title="Ampliar código QR"
+                              className="p-1.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 transition shrink-0"
+                              title="Clic para ampliar código QR escaneable"
                             >
-                              <QrCode className="w-7 h-7" />
+                              <QRCodeCanvas
+                                value={getQrPayload(featuredReserva)}
+                                size={56}
+                                level="M"
+                                fgColor="#0f1c2e"
+                              />
                             </button>
                             <div>
                               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                                Pase de acceso
+                                Pase de acceso QR
                               </p>
                               <div className="flex items-center gap-1.5">
                                 <span className="text-sm font-extrabold text-slate-900">
@@ -433,7 +464,7 @@ export const MyReservationsPage: React.FC = () => {
                                 </button>
                               </div>
                               <p className="text-[11px] text-slate-500">
-                                Presentar en recepción del club
+                                Escaneable en recepción del club
                               </p>
                             </div>
                           </div>
@@ -465,10 +496,9 @@ export const MyReservationsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setQrModalReserva(featuredReserva)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-xs font-semibold text-slate-700 transition"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-700 transition"
                         >
-                          <QrCode className="w-3.5 h-3.5" />
-                          <span>Ver Pase QR</span>
+                          <span>Ampliar QR</span>
                         </button>
 
                         <button
@@ -610,17 +640,27 @@ export const MyReservationsPage: React.FC = () => {
                           </div>
                         </div>
 
-                        {/* Pase QR + Acciones Derecha */}
+                        {/* Pase QR Real + Acciones Derecha */}
                         <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
-                          <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70">
-                            <QrCode className="w-6 h-6 text-slate-800" />
+                          <button
+                            type="button"
+                            onClick={() => setQrModalReserva(res)}
+                            className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/70 transition text-left"
+                            title="Ver QR escaneable"
+                          >
+                            <QRCodeCanvas
+                              value={getQrPayload(res)}
+                              size={36}
+                              level="L"
+                              fgColor={res.estado_id === 5 ? '#94a3b8' : '#0f1c2e'}
+                            />
                             <div>
                               <span className="block text-[9px] font-bold uppercase text-slate-400">
                                 {res.estado_id === 5 ? 'Pase Anulado' : 'Pase Digital'}
                               </span>
                               <span className="text-xs font-extrabold text-slate-900">{code}</span>
                             </div>
-                          </div>
+                          </button>
 
                           <div className="flex items-center gap-2">
                             {canCancel ? (
@@ -662,7 +702,7 @@ export const MyReservationsPage: React.FC = () => {
         )}
       </div>
 
-      {/* Modal para Ampliar Pase QR */}
+      {/* Modal para Ampliar y Descargar Pase QR Real */}
       {qrModalReserva && (
         <div
           className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
@@ -695,26 +735,51 @@ export const MyReservationsPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="mx-auto w-48 h-48 rounded-2xl bg-slate-900 text-white flex flex-col items-center justify-center p-4 shadow-inner">
-              <QrCode className="w-32 h-32 text-white" />
+            <div
+              ref={qrWrapperRef}
+              className="mx-auto w-56 h-56 rounded-2xl bg-white border-2 border-slate-200 flex items-center justify-center p-4 shadow-xs"
+            >
+              <QRCodeCanvas
+                value={getQrPayload(qrModalReserva)}
+                size={188}
+                level="H"
+                fgColor="#0f1c2e"
+                bgColor="#ffffff"
+              />
             </div>
 
             <div>
               <p className="text-lg font-extrabold tracking-wider text-slate-900">
                 {getPassCode(qrModalReserva)}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
-                Jugador: {user?.nombre} {user?.apellido}
+              <p className="text-xs text-slate-500 mt-0.5">
+                Jugador: {user?.nombre} {user?.apellido} •{' '}
+                <strong>{qrModalReserva.estados?.nombre}</strong>
+              </p>
+              <p className="text-[11px] text-slate-400 mt-1">
+                Apunta la cámara de tu teléfono para verificar los datos del pase
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleSharePass(qrModalReserva)}
-              className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"
-            >
-              Compartir pase con mi equipo
-            </button>
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => handleDownloadQrPng(qrModalReserva)}
+                className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Guardar PNG</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSharePass(qrModalReserva)}
+                className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Compartir</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
