@@ -14,7 +14,7 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 
 export const LoginPage: React.FC = () => {
-  const { login, logout } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const [selectedRoleTab, setSelectedRoleTab] = useState<'CLIENTE' | 'ADMIN'>('CLIENTE');
@@ -36,19 +36,10 @@ export const LoginPage: React.FC = () => {
     setLoading(true);
 
     try {
-      const user = await login(email, password);
+      const user = await login(email, password, selectedRoleTab);
+      const actualRole = (user.rol_nombre || '').trim().toUpperCase();
 
-      if (user.rol_nombre !== selectedRoleTab) {
-        logout();
-        setError(
-          selectedRoleTab === 'CLIENTE'
-            ? 'Esta cuenta pertenece a un Administrador/Club. Cambia a la pestaña "Soy Club / Admin" para ingresar.'
-            : 'Esta cuenta pertenece a un Jugador. Cambia a la pestaña "Soy Jugador" para ingresar.'
-        );
-        return;
-      }
-
-      if (user.rol_nombre === 'ADMIN') {
+      if (actualRole === 'ADMIN' || actualRole === 'ADMINISTRADOR') {
         navigate('/admin/dashboard');
       } else {
         navigate('/client/dashboard');
