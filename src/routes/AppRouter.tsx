@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { UnauthorizedPage } from '../pages/auth/UnauthorizedPage';
+import { ReservationReceiptPage } from '../pages/ReservationReceiptPage';
 import { ClientDashboard } from '../pages/client/ClientDashboard';
 import { MyReservationsPage } from '../pages/client/MyReservationsPage';
 import { AdminDashboard } from '../pages/admin/AdminDashboard';
@@ -17,6 +18,7 @@ export const AppRouter: React.FC = () => {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
+        <Route path="/comprobante" element={<ReservationReceiptPage />} />
 
         {/* Rutas Protegidas: CLIENTE */}
         <Route element={<ProtectedRoute allowedRoles={['CLIENTE']} />}>

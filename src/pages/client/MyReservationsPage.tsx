@@ -88,17 +88,18 @@ export const MyReservationsPage: React.FC = () => {
 
   // Payload real que leerá la cámara al escanear el QR
   const getQrPayload = (res: Reservacion) => {
-    const code = getPassCode(res);
-    const estado = res.estados?.nombre || 'CONFIRMADA';
-    return [
-      `KANCHAGO PASE OFICIAL ${code}`,
-      `Estado: ${estado}`,
-      `Jugador: ${user?.nombre || ''} ${user?.apellido || ''}`.trim(),
-      `Cancha: ${res.canchas?.nombre || ''} (${res.canchas?.tipo || ''})`,
-      `Fecha: ${res.fecha_reserva}`,
-      `Horario: ${res.horarios?.etiqueta || ''}`,
-      `Valor: ${formatCOP(res.monto_total)}`,
-    ].join('\n');
+    const params = new URLSearchParams({
+      code: `KG-${String(res.id).padStart(5, '0')}`,
+      cancha: res.canchas?.nombre || 'Cancha',
+      tipo: res.canchas?.tipo || 'Fútbol Sintético',
+      fecha: formatDateReadable(res.fecha_reserva),
+      hora: res.horarios?.etiqueta || '',
+      jugador: `${user?.nombre || ''} ${user?.apellido || ''}`.trim(),
+      valor: formatCOP(res.monto_total),
+      estado: res.estados?.nombre || 'CONFIRMADA',
+      ...(res.notas ? { notas: res.notas } : {}),
+    });
+    return `https://davidyate777.github.io/Proyecto-KanchaGo/comprobante?${params.toString()}`;
   };
 
   const handleDownloadQrPng = (res: Reservacion) => {
@@ -741,8 +742,7 @@ export const MyReservationsPage: React.FC = () => {
             >
               <QRCodeCanvas
                 value={getQrPayload(qrModalReserva)}
-                size={188}
-                level="H"
+                size={196} level="M" marginSize={2}
                 fgColor="#0f1c2e"
                 bgColor="#ffffff"
               />
