@@ -7,6 +7,14 @@ export const formatCOP = (valor: number): string => {
   }).format(valor);
 };
 
+export const getTomorrowISO = (): string => {
+  const manana = new Date();
+  manana.setDate(manana.getDate() + 1);
+  const offset = manana.getTimezoneOffset();
+  const local = new Date(manana.getTime() - offset * 60 * 1000);
+  return local.toISOString().split('T')[0];
+};
+
 export const getTodayISO = (): string => {
   const hoy = new Date();
   const offset = hoy.getTimezoneOffset();

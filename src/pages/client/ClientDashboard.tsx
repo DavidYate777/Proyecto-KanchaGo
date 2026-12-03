@@ -20,7 +20,7 @@ import { courtsService } from '../../services/courts.service';
 import { schedulesService } from '../../services/schedules.service';
 import { reservationsService } from '../../services/reservations.service';
 import { ReservationModal } from '../../components/ReservationModal';
-import { formatCOP, getTodayISO } from '../../utils/formatters';
+import { formatCOP, getTomorrowISO } from '../../utils/formatters';
 import { useAuth } from '../../hooks/useAuth';
 
 const addDaysISO = (baseISO: string, days: number): string => {
@@ -42,9 +42,12 @@ const getNextWeekendISO = (baseISO: string): string => {
 
 export const ClientDashboard: React.FC = () => {
   const { user } = useAuth();
-  const todayISO = useMemo(() => getTodayISO(), []);
-  const tomorrowISO = useMemo(() => addDaysISO(todayISO, 1), [todayISO]);
-  const weekendISO = useMemo(() => getNextWeekendISO(todayISO), [todayISO]);
+  const minDateISO = useMemo(() => getTomorrowISO(), []);
+  const dayAfterTomorrowISO = useMemo(() => addDaysISO(minDateISO, 1), [minDateISO]);
+  const weekendISO = useMemo(() => {
+    const candidate = getNextWeekendISO(minDateISO);
+    return candidate < minDateISO ? addDaysISO(candidate, 7) : candidate;
+  }, [minDateISO]);
 
   const [canchas, setCanchas] = useState<Cancha[]>([]);
   const [horarios, setHorarios] = useState<Horario[]>([]);
@@ -53,7 +56,7 @@ export const ClientDashboard: React.FC = () => {
   const [loadingSlots, setLoadingSlots] = useState(false);
 
   // Filtros
-  const [fecha, setFecha] = useState<string>(todayISO);
+  const [fecha, setFecha] = useState<string>(minDateISO);
   const [timePeriod, setTimePeriod] = useState<'ALL' | 'DAY' | 'NIGHT'>('ALL');
   const [selectedType, setSelectedType] = useState<string>('ALL');
   const [maxPrice, setMaxPrice] = useState<number>(300000);
@@ -258,20 +261,9 @@ export const ClientDashboard: React.FC = () => {
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setFecha(todayISO)}
+                  onClick={() => setFecha(minDateISO)}
                   className={`px-3 py-2 rounded-lg text-xs font-bold transition ${
-                    fecha === todayISO
-                      ? 'bg-emerald-500 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
-                  }`}
-                >
-                  Hoy
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFecha(tomorrowISO)}
-                  className={`px-3 py-2 rounded-lg text-xs font-bold transition ${
-                    fecha === tomorrowISO
+                    fecha === minDateISO
                       ? 'bg-emerald-500 text-white shadow-xs'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
                   }`}
@@ -280,9 +272,20 @@ export const ClientDashboard: React.FC = () => {
                 </button>
                 <button
                   type="button"
+                  onClick={() => setFecha(dayAfterTomorrowISO)}
+                  className={`px-3 py-2 rounded-lg text-xs font-bold transition ${
+                    fecha === dayAfterTomorrowISO
+                      ? 'bg-emerald-500 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
+                  }`}
+                >
+                  Pasado mañana
+                </button>
+                <button
+                  type="button"
                   onClick={() => setFecha(weekendISO)}
                   className={`px-3 py-2 rounded-lg text-xs font-bold transition ${
-                    fecha === weekendISO && fecha !== todayISO && fecha !== tomorrowISO
+                    fecha === weekendISO && fecha !== minDateISO && fecha !== dayAfterTomorrowISO
                       ? 'bg-emerald-500 text-white shadow-xs'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
                   }`}
@@ -293,9 +296,9 @@ export const ClientDashboard: React.FC = () => {
                   <Calendar className="w-4 h-4" />
                   <input
                     type="date"
-                    min={todayISO}
+                    min={minDateISO}
                     value={fecha}
-                    onChange={(e) => setFecha(e.target.value)}
+                    onChange={(e) => setFecha(e.target.value >= minDateISO ? e.target.value : minDateISO)}
                     aria-label="Seleccionar fecha personalizada"
                     className="absolute inset-0 opacity-0 cursor-pointer"
                   />

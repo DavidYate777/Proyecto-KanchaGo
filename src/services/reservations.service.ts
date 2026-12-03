@@ -1,6 +1,7 @@
 import { supabase } from '../api/supabaseClient';
 import type { Reservacion } from '../types/database.types';
 import { sanitizeText } from '../utils/validators';
+import { getTomorrowISO } from '../utils/formatters';
 
 export interface CreateReservationInput {
   usuario_id: number;
@@ -25,8 +26,15 @@ export const reservationsService = {
     return (data || []).map((r) => r.horario_id);
   },
 
-  // Crear nueva reserva validando disponibilidad
+  // Crear nueva reserva validando anticipación mínima de 1 día y disponibilidad
   async create(input: CreateReservationInput): Promise<Reservacion> {
+    const minDate = getTomorrowISO();
+    if (input.fecha_reserva < minDate) {
+      throw new Error(
+        `Las reservas deben realizarse con al menos 1 día de anticipación (a partir del ${minDate}).`
+      );
+    }
+
     const ocupados = await this.getOccupiedScheduleIds(input.cancha_id, input.fecha_reserva);
     if (ocupados.includes(input.horario_id)) {
       throw new Error('Esta franja horaria acaba de ser reservada por otro jugador.');
@@ -82,13 +90,17 @@ export const reservationsService = {
   },
 
   // Cambiar estado de reserva (Cancelar / Completar / Confirmar) con validación de Ownership
-  async updateStatus(reservationId: number, newStatusId: number, currentUserId: number, isAdmin: boolean): Promise<void> {
+  async updateStatus(
+    reservationId: number,
+    newStatusId: number,
+    currentUserId: number,
+    isAdmin: boolean
+  ): Promise<void> {
     let query = supabase
       .from('reservaciones')
       .update({ estado_id: newStatusId, actualizado_en: new Date().toISOString() })
       .eq('id', reservationId);
 
-    // Si no es administrador, forzar Ownership (solo puede modificar sus propias reservas)
     if (!isAdmin) {
       query = query.eq('usuario_id', currentUserId);
     }
